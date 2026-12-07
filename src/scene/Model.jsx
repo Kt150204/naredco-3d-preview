@@ -96,8 +96,20 @@ function prepare(gltf, info) {
       o.receiveShadow = !isSky
       o.userData.isSky = isSky
       if (isSky) {
-        // a backdrop seen from inside: from outside (aerial overview) the dome would hide the whole venue
-        for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.side = THREE.BackSide
+        // a backdrop seen from inside: draw only the faces that face the dome's centre, so that from outside
+        // (a far aerial view) it cannot hide the venue. The designer's dome has its normals flipped inward, so
+        // the side is chosen from the stored normals rather than assumed.
+        const pos = g.attributes.position, nrm = g.attributes.normal
+        if (!g.boundingBox) g.computeBoundingBox()
+        const c = g.boundingBox.getCenter(new THREE.Vector3())
+        let inward = 0
+        const step = Math.max(1, Math.floor(pos.count / 200))
+        for (let i = 0; nrm && i < pos.count; i += step) {
+          const dx = pos.getX(i) - c.x, dy = pos.getY(i) - c.y, dz = pos.getZ(i) - c.z
+          inward += dx * nrm.getX(i) + dy * nrm.getY(i) + dz * nrm.getZ(i) < 0 ? 1 : -1
+        }
+        o.userData.skyNormals = inward > 0 ? 'inward' : 'outward'
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.side = inward > 0 ? THREE.FrontSide : THREE.BackSide
       }
     }
     // static scene: no per-frame matrix recomputation for ~1,400 nodes
