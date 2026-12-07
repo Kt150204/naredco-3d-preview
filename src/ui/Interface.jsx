@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../store'
+import { materialStatus } from '../scene/refs'
 import { IcCamera, IcClose, IcCube, IcExpand, IcGauge, IcInfo, IcMinus, IcOrbit, IcPlus, IcShrink, IcTarget, IcTop } from './icons'
 
 const TITLE = 'NAREDCO Property Show'
@@ -194,6 +195,21 @@ function ViewBadge() {
   )
 }
 
+/** texture status of one material: the designer's file, a labelled CC0 substitute, or pending */
+function TextureNote({ name, artwork }) {
+  const st = materialStatus.get(name.trim())
+  if (artwork || st?.status === 'artwork_pending') return <em> artwork pending</em>
+  if (!st) return null
+  if (st.status === 'substitute')
+    return (
+      <em title={`stands in for the missing file ${st.forFile || ''}`}>
+        {' '}substitute texture: {st.asset} ({st.license?.startsWith('CC0') ? 'CC0' : st.license})
+      </em>
+    )
+  if (st.status === 'pending') return <em> texture pending</em>
+  return null
+}
+
 function SelectionCard() {
   const selected = useStore((s) => s.selected)
   const info = useStore((s) => s.info)
@@ -230,7 +246,7 @@ function SelectionCard() {
             {o.materials.map((m) => (
               <span key={m} className="mat">
                 {m.trim() || '(unnamed)'}
-                {info.artwork_materials?.includes(m) ? <em> artwork pending</em> : null}
+                <TextureNote name={m} artwork={info.artwork_materials?.includes(m)} />
               </span>
             ))}
           </dd>
@@ -279,7 +295,12 @@ function About({ onClose }) {
           <b>Artwork pending:</b> {info?.artwork_pending?.length ?? 15} NAREDCO artwork files were not in the delivery.
           The {fmt(sm?.artwork_pending_objects)} surfaces that use them show a grey hatching until the files arrive.
         </li>
-        <li>Other missing textures (carpets, wall finishes, furniture fabrics) show a grey checker.</li>
+        <li>
+          <b>Substitute textures:</b> 13 generic textures (carpets, grass, paving, wall, marble, sky, leather, oak,
+          sofa fabric) were also missing. They show CC0 textures from Poly Haven and ambientCG at real-world scale,
+          labelled as substitutes on each object. The designer's own colours, roughness and reflection values are kept.
+        </li>
+        <li>4 textures whose content cannot be inferred (cups, book pages, a print, one person) still show a grey checker.</li>
         <li>Lighting is a neutral preview light; the V-Ray lights are not converted. Glass is shown as plain transparency.</li>
       </ul>
     </div>

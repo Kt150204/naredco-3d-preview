@@ -3,3 +3,5 @@ export const sceneRef = { scene: null, gl: null, camera: null, model: null }
 export const rig = { controls: null }
 /** name (as in the .max file) -> three.js object, and designer camera data, filled by Model.jsx */
 export const index = { byName: new Map(), views: new Map(), centre: null, radius: 100 }
+/** material name (trimmed, as in the .max file) -> texture status from the GLB material extras (stage 31) */
+export const materialStatus = new Map()

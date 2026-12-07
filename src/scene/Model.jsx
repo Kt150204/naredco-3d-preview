@@ -4,7 +4,7 @@ import { useThree } from '@react-three/fiber'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { useStore } from '../store'
-import { index, sceneRef } from './refs'
+import { index, materialStatus, sceneRef } from './refs'
 
 const MODEL_URL = './models/naredco_preview.glb'
 const INFO_URL = './data/scene_info.json'
@@ -53,6 +53,7 @@ async function fetchWithProgress(url, onProgress) {
  */
 function prepareMaterials(root) {
   const seen = new Set()
+  materialStatus.clear()
   root.traverse((o) => {
     if (!o.isMesh) return
     const mats = Array.isArray(o.material) ? o.material : [o.material]
@@ -66,8 +67,15 @@ function prepareMaterials(root) {
         m.opacity = 0.3
         m.depthWrite = false
       }
-      // placeholders and the designer's textures: better filtering at grazing angles
-      for (const k of ['map', 'emissiveMap']) if (m[k]) m[k].anisotropy = 8
+      // textures: better filtering at grazing angles (floors, carpets and walls are seen at low angles)
+      for (const k of ['map', 'emissiveMap', 'normalMap']) if (m[k]) m[k].anisotropy = 8
+      // texture status written by pipeline stage 31 (original / substitute / pending / artwork_pending / none)
+      const u = m.userData || {}
+      if (u.texture_status) {
+        const rec = { status: u.texture_status, asset: u.substitute_asset, license: u.substitute_license,
+          page: u.substitute_page, forFile: u.substitute_for }
+        for (const n of [m.name, u.max_name]) if (n) materialStatus.set(String(n).trim(), rec)
+      }
     }
   })
   return seen.size
