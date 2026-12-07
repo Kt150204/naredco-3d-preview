@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1324" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>NAREDCO Property Show · 3D Preview</title>
+    <style>
+      html,body{margin:0;height:100%;background:#0b1324;overflow:hidden}
+      #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+        background:radial-gradient(120% 90% at 50% 40%,#182640 0%,#0b1324 60%,#060b16 100%);color:#e8edf6;
+        font-family:system-ui,'Segoe UI',sans-serif;letter-spacing:.3em;font-size:12px;text-transform:uppercase;z-index:50}
+      #boot .bar{width:180px;height:1px;background:rgba(232,237,246,.2);overflow:hidden}
+      #boot .bar i{display:block;height:100%;width:30%;background:#f39a3d;animation:b 1.2s ease-in-out infinite}
+      @keyframes b{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+    </style>
+  </head>
+  <body>
+    <div id="boot"><div>3D Preview</div><div class="bar"><i></i></div></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
