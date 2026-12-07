@@ -13,21 +13,35 @@ export const SKY_NAME = 'Sphere - Sky'
 /** GLTFLoader renames nodes (spaces -> _, removes . : / [ ]); map back to the .max names. */
 const sanitize = (n) => THREE.PropertyBinding.sanitizeNodeName(n)
 
+/**
+ * Streams the file with progress. Content-Length is only a size hint: hosts such as GitHub Pages send the GLB
+ * gzip-compressed, so Content-Length is the compressed size while the stream yields the (larger) decoded bytes.
+ * The chunks are therefore collected and joined at the end, never written into a buffer sized from the header.
+ */
 async function fetchWithProgress(url, onProgress) {
   const res = await fetch(url)
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`)
-  const total = Number(res.headers.get('content-length')) || 0
-  if (!res.body || !total) return res.arrayBuffer()
+  const hint = Number(res.headers.get('content-length')) || 0
+  const encoded = !!res.headers.get('content-encoding')
+  if (!res.body) return res.arrayBuffer()
   const reader = res.body.getReader()
-  const out = new Uint8Array(total)
+  const chunks = []
   let got = 0
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
-    out.set(value, got)
+    chunks.push(value)
     got += value.length
-    onProgress(got / total)
+    // with compression the decoded size is unknown (about 1.2x the header here): approximate, never past 99 %
+    if (hint) onProgress(Math.min(0.99, got / (encoded ? hint * 1.2 : hint)))
   }
+  const out = new Uint8Array(got)
+  let at = 0
+  for (const c of chunks) {
+    out.set(c, at)
+    at += c.length
+  }
+  onProgress(1)
   return out.buffer
 }
 
