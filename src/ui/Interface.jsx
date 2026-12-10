@@ -198,7 +198,9 @@ function ViewBadge() {
 /** texture status of one material: the designer's file, a labelled CC0 substitute, or pending */
 function TextureNote({ name, artwork }) {
   const st = materialStatus.get(name.trim())
-  if (artwork || st?.status === 'artwork_pending') return <em> artwork pending</em>
+  // the GLB's own status (pipeline stages 31 and 37) wins over the older scene_info list
+  if (st?.status === 'original') return <em className="ok"> original artwork</em>
+  if (st?.status === 'artwork_pending' || (!st && artwork)) return <em> artwork pending</em>
   if (!st) return null
   if (st.status === 'substitute')
     return (
@@ -291,14 +293,22 @@ function About({ onClose }) {
           {fmt(sm?.minor_uncertainty)} with minor uncertainty), {fmt(sm?.imported)} from stored mesh data
         </li>
         <li>{fmt(stats?.triangles)} triangles · {fmt(stats?.materials)} materials</li>
+        {info?.artwork_pending?.length ? (
+          <li>
+            <b>Artwork pending:</b> {info.artwork_pending.length} NAREDCO artwork files are missing. The{' '}
+            {fmt(sm?.artwork_pending_objects)} surfaces that use them show a grey hatching.
+          </li>
+        ) : (
+          <li>
+            <b>Artwork:</b> all {info?.artwork_restored?.length ?? 15} NAREDCO artwork files are the designer's originals,
+            on the {fmt(sm?.artwork_objects)} surfaces that use them.
+          </li>
+        )}
         <li>
-          <b>Artwork pending:</b> {info?.artwork_pending?.length ?? 15} NAREDCO artwork files were not in the delivery.
-          The {fmt(sm?.artwork_pending_objects)} surfaces that use them show a grey hatching until the files arrive.
-        </li>
-        <li>
-          <b>Substitute textures:</b> 13 generic textures (carpets, grass, paving, wall, marble, sky, leather, oak,
-          sofa fabric) were also missing. They show CC0 textures from Poly Haven and ambientCG at real-world scale,
-          labelled as substitutes on each object. The designer's own colours, roughness and reflection values are kept.
+          <b>Substitute textures:</b> 13 generic textures (carpets, turf, paving, wall cladding, marble, sky, leather,
+          wood, upholstery) came from the designer's stock libraries and are not in the project files. They show CC0
+          textures from Poly Haven and ambientCG at real-world scale, recoloured to match the designer's V-Ray renders
+          where those show the surface, and labelled as substitutes on each object.
         </li>
         <li>4 textures whose content cannot be inferred (cups, book pages, a print, one person) still show a grey checker.</li>
         <li>Lighting is a neutral preview light; the V-Ray lights are not converted. Glass is shown as plain transparency.</li>

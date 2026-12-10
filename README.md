@@ -27,7 +27,7 @@ npm run copy-model   # re-copy the pipeline GLB (path argument) and the Draco de
 
 | File | Source |
 |---|---|
-| `public/models/naredco_preview.glb` | `recovery/glb/textured/naredco_textured_web.glb`: the textured scene (stages 31 and 26), with substitute images re-encoded for the web (stage 33). Validated by stage 27: PASS |
+| `public/models/naredco_preview.glb` | `recovery/glb/final/naredco_final_web.glb`: the final scene (designer artwork, stage 37; planar UV orientation fix, stage 39; substitutes, stages 31/31b), images re-encoded for the web (stage 33). Validated by stage 27: PASS |
 | `public/data/scene_info.json` | pipeline stage 28. Per object: rebuilt or imported, Exact or Minor uncertainty, materials, artwork pending |
 | `public/draco/` | the Draco decoder shipped with three.js |
 
@@ -61,13 +61,13 @@ an exact FOV for all 10 views.
 
 ## Not final
 
-- **15 NAREDCO artwork files** are missing from the delivery. The 105 objects that use them show the grey
-  `ARTWORK_PENDING` hatching. Dropping the real files into the pipeline restores them. No artwork was made.
-- **13 generic textures** (carpets, lawn, paving, wall, marble, sky, leather, oak, sofa fabric) were also missing.
-  They show **CC0 substitutes** (Poly Haven, ambientCG) at real-world scale on the designer's UVs. The designer's colour,
-  roughness and reflection values are kept. Each substitute is labelled in the object card ("substitute texture:
+- **NAREDCO artwork:** all 15 files are the designer's originals (second delivery), on the 105 objects that use them.
+- **13 generic textures** (carpets, turf, paving, wall cladding, marble, sky, leather, wood, upholstery) came from
+  the designer's stock libraries and are not in either delivery. They show **CC0 substitutes** (Poly Haven, ambientCG)
+  at real-world scale on the designer's UVs, recoloured to the colours measured in the designer's V-Ray renders where
+  those show the surface. The designer's roughness and reflection values are kept. Each substitute is labelled in the object card ("substitute texture:
   <asset> (CC0)"), from the `texture_status` / `substitute_*` material extras. They are stand-ins, not the originals.
 - **4 textures** whose content cannot be inferred (cups, book pages, a print, one person) still show a grey checker.
-- **Performance:** 2.85 M triangles and about 1,000 draw calls. On an RTX 4060 laptop the overview runs at 84 fps and the designer views at 118–144 fps. The model is 19.8 MB. Phones have not
+- **Performance:** 2.85 M triangles and about 1,000 draw calls. On an RTX 4060 laptop the overview runs at 84 fps and the designer views at 118–144 fps. The model is 23.5 MB. Phones have not
   been measured on real devices. Possible next steps are Meshopt, LODs for the stock furniture, people and plants
   (the full-accuracy meshes stay), and KTX2 textures once the real textures arrive.

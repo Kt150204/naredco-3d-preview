@@ -92,6 +92,7 @@ canvas { display: block; outline: none; }
 .pill.neutral { background: rgba(255, 255, 255, 0.1); }
 .mat { display: block; }
 .mat em { font-style: normal; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+.mat em.ok { color: #8fe0b0; }
 .about p, .about li { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 .about ul { padding-left: 18px; margin: 8px 0 0; }
 .about li { margin-bottom: 6px; }
